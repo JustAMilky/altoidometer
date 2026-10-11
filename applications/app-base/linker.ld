@@ -1,3 +1,16 @@
+MEMORY
+{
+  /* End addresses are exclusive. These are disjoint windows in ESP32 internal SRAM.
+     Kernel: DRAM 0x3FFBDB5C..0x3FFCCEAE, IRAM 0x40080000..0x40090000.
+     App:    DRAM 0x3FFCCEAE..0x40000000, IRAM 0x40090000..0x400A0000. */
+  iram_seg (RX) :
+    org = 0x40090000,
+    len = 0x10000
+  dram_seg (RW) :
+    org = 0x3FFCCEAE,
+    len = 0x33152
+}
+
 __stack = ORIGIN(dram_seg) + LENGTH(dram_seg);
 __MIN_STACK_SIZE = 0x1000;
 
@@ -66,28 +79,28 @@ SECTIONS
     *(.rodata1)
     *(.sdata2 .sdata2.* .gnu.linkonce.s2.*)
     *(.sbss2 .sbss2.* .gnu.linkonce.sb2.*)
-  }
+  } > dram_seg
 
   .preinit_array    :
   {
     PROVIDE_HIDDEN (__preinit_array_start = .);
     KEEP (*(.preinit_array))
     PROVIDE_HIDDEN (__preinit_array_end = .);
-  }
+  } > dram_seg
   .init_array    :
   {
     PROVIDE_HIDDEN (__init_array_start = .);
     KEEP (*(SORT_BY_INIT_PRIORITY(.init_array.*) SORT_BY_INIT_PRIORITY(.ctors.*)))
     KEEP (*(.init_array EXCLUDE_FILE (*crtbegin.o *crtbegin?.o *crtend.o *crtend?.o ) .ctors))
     PROVIDE_HIDDEN (__init_array_end = .);
-  }
+  } > dram_seg
   .fini_array    :
   {
     PROVIDE_HIDDEN (__fini_array_start = .);
     KEEP (*(SORT_BY_INIT_PRIORITY(.fini_array.*) SORT_BY_INIT_PRIORITY(.dtors.*)))
     KEEP (*(.fini_array EXCLUDE_FILE (*crtbegin.o *crtbegin?.o *crtend.o *crtend?.o ) .dtors))
     PROVIDE_HIDDEN (__fini_array_end = .);
-  }
+  } > dram_seg
   .ctors          :
   {
     /* gcc uses crtbegin.o to find the start of
@@ -108,7 +121,7 @@ SECTIONS
     KEEP (*(EXCLUDE_FILE (*crtend.o *crtend?.o ) .ctors))
     KEEP (*(SORT(.ctors.*)))
     KEEP (*(.ctors))
-  }
+  } > dram_seg
   .dtors          :
   {
     KEEP (*crtbegin.o(.dtors))
@@ -116,7 +129,7 @@ SECTIONS
     KEEP (*(EXCLUDE_FILE (*crtend.o *crtend?.o ) .dtors))
     KEEP (*(SORT(.dtors.*)))
     KEEP (*(.dtors))
-  }
+  } > dram_seg
 
   _data_start = .;
   .data          :
@@ -124,7 +137,7 @@ SECTIONS
     *(.data .data.* .gnu.linkonce.d.*)
     SORT(CONSTRUCTORS)
     *(.data1)
-  }
+  } > dram_seg
   _edata = .; PROVIDE (edata = .);
   . = .;
   __bss_start = .;
@@ -142,7 +155,7 @@ SECTIONS
       FIXME: Why do we need it? When there is no .bss section, we do not
       pad the .data section.  */
     . = ALIGN(. != 0 ? 32 / 8 : 1);
-  }
+  } > dram_seg
   . = ALIGN(32 / 8);
   . = ALIGN(32 / 8);
   _end = .; PROVIDE (end = .);

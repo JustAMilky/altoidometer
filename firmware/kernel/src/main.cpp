@@ -145,7 +145,8 @@ void drawBMP(const char *filename, int16_t x, int16_t y, uint8_t scale) {
 struct __attribute__((packed)) AapHeader {
     uint32_t magic;
     uint16_t version;
-    uint32_t entry_point;
+    uint32_t app_setup_entry;
+    uint32_t app_loop_entry;
     uint32_t program_size;
 };
 
@@ -385,11 +386,13 @@ void setup()
     drawBMP("/bootimg.bmp", 128, 90, 2);
 
     // Load launcher app
+    
     LoadResult result = loadApp("/apps/launcher/app.aap");
 
     if (!result.success) {
         dispLoadError(result.error);
     }
+    
 }
 
 void loop()
